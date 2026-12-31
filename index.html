@@ -1,28 +1,53 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rail Estimate</title>
-<meta name="claude:search" content="Construction estimate maker using DSR 2023 and SCR USSOR 2021 rates. Type a work or pick a template, edit measurements, see the abstract of cost, and make an Excel estimate in the railway office layout. Also a searchable rate book, schedule of rates finder, and estimate files kept in Google Drive.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css"></head>
+<meta name="claude:search" content="Construction estimate maker using DSR 2023 and SCR USSOR 2021 rates. Type a work or pick a template, edit measurements, see the abstract of cost, and make an Excel estimate in the railway office layout. Rail-blue app with a side menu and a blueprint front page. Also a searchable rate book, schedule of rates finder, and estimate files kept in Google Drive.">
+<meta name="description" content="Construction estimates from DSR 2023 and SCR USSOR 2021 rates, with measurements and Excel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23103a75'/%3E%3Cpath d='M11 5 7 27M21 5l4 22M9.5 11h13M8.5 17h15M7.5 23h17' stroke='white' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try{const t=localStorage.getItem('rail-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script></head>
 <body>
-<header><b class="logo">Rail Estimate</b>
-<nav id="nav"><a href="#new">New estimate</a><a href="#works">Works</a><a href="#measure">Measurements</a><a href="#abstract">Abstract</a><a href="#rates">Rate book</a><a href="#files">My files</a></nav>
-<button id="google" class="ghost" type="button">Sign in with Google</button></header>
+<aside>
+  <a class="logo" href="#new"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 4 7 28M21 4l4 24M9.5 10h13M8.5 17h15M7.5 24h17"/></svg><b>Rail Estimate</b></a>
+  <nav id="nav" aria-label="Main">
+    <a href="#new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><i>New estimate</i><em>New</em></a>
+    <a href="#works"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10M9 20v-6h6v6"/></svg><i>Works</i><em>Works</em></a>
+    <a href="#measure"><svg viewBox="0 0 24 24"><path d="M3 8h18v8H3zM7 8v4M11 8v3M15 8v4M19 8v3"/></svg><i>Measurements</i><em>Measure</em></a>
+    <a href="#abstract"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><i>Abstract of cost</i><em>Abstract</em></a>
+    <a href="#rates"><svg viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21"/></svg><i>Rate book</i><em>Rates</em></a>
+    <a href="#files"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg><i>My files</i><em>Files</em></a>
+  </nav>
+  <div class="acct"><button id="google" type="button">Sign in<span class="wide"> with Google</span></button><button id="theme" type="button">Dark theme</button></div>
+</aside>
+<div id="page">
 <main>
 <section id="p-new">
-  <h1>What do you want to build?</h1>
-  <form id="ask"><input id="q" autocomplete="off" placeholder="New gate lodge 4.2 x 4.2 m with toilet" aria-label="Work to estimate"><button>Make estimate</button></form>
-  <div id="hits"></div>
-  <h2>Make from sizes</h2><div id="builders" class="cards"></div>
-  <h2>Templates from past estimates</h2><div id="tpl"></div>
+  <div class="hero">
+    <div><h1>What do you want to build?</h1>
+      <p>Get DSR 2023 and USSOR 2021 item numbers, quantities and cost.</p>
+      <form id="ask"><input id="q" autocomplete="off" placeholder="New gate lodge 4.2 x 4.2 m" aria-label="Work to estimate"><button>Make estimate</button></form>
+      <div class="try"><span>Try</span><button type="button" data-q="Compound wall 250 m">Compound wall 250 m</button><button type="button" data-q="CC road 500 x 7 m">CC road 500 x 7 m</button><button type="button" data-q="RCC drain 0.6 x 0.9, 300 m">RCC drain 300 m</button></div></div>
+    <svg class="draw" viewBox="0 0 420 300" role="img" aria-label="Elevation drawing of a gate lodge with sizes">
+      <g class="grid"><path d="M0 60h420M0 120h420M0 180h420M0 240h420M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300"/></g>
+      <g class="ln"><path d="M92 72h236v12H92zM108 84v124M312 84v124M96 208h228v26H96zM150 234h48M144 242h60"/><path d="M150 208v-88h48v88M156 126h36v76h-36zM186 164h3"/><path d="M226 116h62v56h-62zM257 116v56M226 144h62M220 108h74"/><path d="M40 234h52M328 234h52"/></g>
+      <g class="hid"><path d="M108 234v42M130 234v42M290 234v42M312 234v42M96 276h46M278 276h46M96 276v10h46v-10M278 276v10h46v-10"/></g>
+      <g class="dim"><path d="M108 48h204M108 42v24M312 42v24M108 48l8-3v6zM312 48l-8-3v6zM354 84v124M348 84h14M336 208h26M354 84l-3 8h6zM354 208l-3-8h6zM70 208v26M64 208h22M64 234h12"/></g>
+      <g class="tx"><text x="210" y="40" text-anchor="middle">4.66 m</text><text x="364" y="150">3.00 m</text><text x="60" y="225" text-anchor="end">0.60 m</text><text x="210" y="296" text-anchor="middle">Front elevation</text></g>
+    </svg>
+  </div>
+  <div class="wrap"><div id="hits"></div>
+  <h2>Make from sizes</h2><p class="note">Enter the sizes and every quantity is filled for you.</p><div id="builders" class="cards"></div>
+  <div class="head"><h2>Templates from past estimates</h2><div id="cats" class="chips"></div></div><div id="tpl"></div></div>
 </section>
-<section id="p-works" hidden><h1>Works and their templates</h1><p class="note">Status from the November 2026 registers. Open a template to estimate a similar work.</p><div id="worklist"></div></section>
-<section id="p-measure" hidden><div id="est"></div></section>
-<section id="p-abstract" hidden><div id="abs"></div></section>
-<section id="p-rates" hidden><h1>Rate book</h1><div class="bar"><input id="rq" autocomplete="off" placeholder="Item number or words, such as 13.4.2 or plinth protection" aria-label="Search rates"><select id="rb" aria-label="Rate book"><option value="">Both books</option><option>DSR 2023</option><option>USSOR 2021</option></select></div><div id="rl"></div></section>
-<section id="p-files" hidden><h1>My files</h1><div id="fl"></div></section>
+<section id="p-works" class="wrap" hidden><h1>Works</h1><p class="note">Status from the November 2026 registers. Open a template to estimate a similar work.</p><div id="worklist"></div></section>
+<section id="p-measure" class="wrap" hidden><div id="est"></div></section>
+<section id="p-abstract" class="wrap" hidden><div id="abs"></div></section>
+<section id="p-rates" class="wrap" hidden><h1>Rate book</h1><div class="bar"><input id="rq" autocomplete="off" placeholder="Item number or words, such as 13.4.2 or plinth protection" aria-label="Search rates"><select id="rb" aria-label="Rate book"><option value="">Both books</option><option>DSR 2023</option><option>USSOR 2021</option></select></div><div id="rl"></div></section>
+<section id="p-files" class="wrap" hidden><h1>My files</h1><div id="fl"></div></section>
 </main>
-<footer><p><b>Source of data:</b> Vignesh Vaddepalli, Trackman-IV, KRMR</p><p><b>Web application developer:</b> Bolli Sathyam, Trackman-IV, KRMR</p><p>Rates: CPWD DSR 2023 and SCR USSOR 2021. Check every quantity and rate before sanction.</p></footer>
+<footer><div><p><span>Source of data</span><b>Vignesh Vaddepalli</b>, Trackman-IV, KRMR</p><p><span>Web application developer</span><b>Bolli Sathyam</b>, Trackman-IV, KRMR</p><p><span>Rates</span>CPWD DSR 2023 and SCR USSOR 2021. Check every quantity and rate before sanction.</p></div></footer>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"><p id="dt"></p><div class="bar"><button id="dy" type="button">Yes</button><button id="dn" class="ghost" type="button">Cancel</button></div></dialog>
 <input type="file" id="file" accept=".xlsx" hidden><input type="file" id="tfile" accept=".json" hidden>
