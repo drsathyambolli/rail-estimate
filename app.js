@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const rs = x => x.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), qn = x => x.toLocaleString('en-IN', { maximumFractionDigits: 3 });
 const KEY = 'rail-estimate-v1'; let templates = [], works = [], est = null, undo = [], files = null, sample = null, dl = null, busy = 0, target = null, book = null;
-let cat = '', stat = '';
+let cat = '', stat = '', prog = '', ffind = '';
 const pic = { room: 'M5 17 20 6l15 11M8 15v19h24V15M16 34V22h8v12', wall: 'M4 12h32v22H4zM4 19h32M4 26h32M14 12v7M26 12v7M9 19v7M20 19v7M31 19v7M14 26v8M26 26v8', drain: 'M4 10h7v20h18V10h7M11 20c3-2 6 2 9 0s6 2 9 0', road: 'M15 6 5 34M25 6l10 28M20 7v5M20 17v6M20 28v6', shed: 'M4 14 20 6l16 8M8 13v21M32 13v21M4 14h32M20 6v8', paving: 'M5 8h30v24H5zM5 16h30M5 24h30M15 8v8M25 16v8M15 24v8M27 8v8' };
 const chip = t => `<span class="st ${/^Compl/.test(t) ? 'a' : /progress/.test(t) ? 'b' : /Expected/.test(t) ? 'c' : 'd'}">${esc(t)}</span>`;
 const empty = h => `<h1>${h}</h1><div class="empty"><p>No estimate is open. Start with the work you want to build, or open a saved Excel.</p><button type="button" data-a="home">New estimate</button></div>`;
@@ -95,10 +95,26 @@ function drawRates() {
 function drawFiles() {
   const u = Drive.user; gname(!!u);
   const up = '<div class="bar"><button type="button" class="ghost" data-a="upload">Open an Excel estimate from this computer</button><button type="button" class="ghost" data-a="tload">Add templates file</button></div>';
+  const left = u && files ? worksLeft().length : 0, more = u ? `<div class="bar">${left ? `<button type="button" data-a="saveall">Save all ${left} works to my Drive</button>` : ''}<button type="button" class="ghost" data-a="many">Upload many Excel files to my Drive</button></div>` : '';
   if (!CONFIG.GOOGLE_CLIENT_ID) { $('fl').innerHTML = `<div class="warn"><b>Google sign-in is not switched on yet.</b> The website owner must paste a Google client ID in config.js. Until then, download the Excel and open it again here.</div>${up}`; return; }
   if (!u) { $('fl').innerHTML = `<p class="note">Sign in to keep estimates in your own Google Drive, in a folder named ${esc(CONFIG.DRIVE_FOLDER)}. This website can see only the files it makes there.</p><div class="bar"><button type="button" data-a="sign">Sign in with Google</button></div>${up}`; return; }
-  $('fl').innerHTML = `<p class="note">Signed in as ${esc(u.emailAddress)}. Files are in the Drive folder ${esc(CONFIG.DRIVE_FOLDER)}.</p>${up}` + (files === null ? '<p class="note">Reading your files…</p>' : files.length ? `<table class="stack"><thead><tr><th>Estimate</th><th>Last changed</th><th>Actions</th></tr></thead><tbody>${files.map(f => `<tr><td><b>${esc(f.name.replace(/\.xlsx$/i, ''))}</b></td><td>${esc(new Date(f.modifiedTime).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</td><td>${['open|Open', 'get|Download', 'put|Upload new version', 'bin|Delete'].map(a => a.split('|')).map(([a, t]) => `<button type="button" class="link ${a === 'bin' ? 'stop' : ''}" data-a="f-${a}" data-id="${esc(f.id)}">${t}</button>`).join(' ')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty"><p>No estimates saved yet. Open an estimate and press Save to Drive.</p><button type="button" data-a="home">New estimate</button></div>');
+  $('fl').innerHTML = `<p class="note">Signed in as ${esc(u.emailAddress)}. Files are in the Drive folder ${esc(CONFIG.DRIVE_FOLDER)}.</p>${up}${more}<p class="note" id="prog" role="status">${esc(prog)}</p>` + (files === null ? '<p class="note">Reading your files…</p>' : files.length ? `<label>Find a file<input id="ff" value="${esc(ffind)}" autocomplete="off"></label><p class="note" id="fc"></p><table class="stack" id="ft"><thead><tr><th>Estimate</th><th>Last changed</th><th>Actions</th></tr></thead><tbody>${[...files].sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).map(f => `<tr><td><b>${esc(f.name.replace(/\.xlsx$/i, ''))}</b></td><td>${esc(new Date(f.modifiedTime).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</td><td>${['open|Open', 'get|Download', 'put|Upload new version', 'bin|Delete'].map(a => a.split('|')).map(([a, t]) => `<button type="button" class="link ${a === 'bin' ? 'stop' : ''}" data-a="f-${a}" data-id="${esc(f.id)}">${t}</button>`).join(' ')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty"><p>No estimates saved yet. Open an estimate and press Save to Drive.</p><button type="button" data-a="home">New estimate</button></div>');
+  sift();
 }
+// Bulk copies: the site can only see Drive files it saved itself, so it makes the copies.
+const wname = t => `${t.cat} - ${t.t}`.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim() + '.xlsx';
+const worksLeft = () => { const have = new Set((files || []).map(f => f.name)); return templates.filter(t => !have.has(wname(t))); };
+function sift() { const t = $('ft'); if (!t) return; let n = 0; for (const r of t.tBodies[0].rows) { const on = r.cells[0].textContent.toLowerCase().includes(ffind.trim().toLowerCase()); r.hidden = !on; n += on; } $('fc').textContent = `${n} of ${files.length} files`; }
+async function bulk(list, one) {
+  let done = 0, i = 0; const bad = [], tell = () => { prog = `Saving ${done} of ${list.length}. Keep this page open.`; if ($('prog')) $('prog').textContent = prog; }; tell();
+  if (!list.length) return;
+  await one(list[i++]); done++; tell();
+  await Promise.all([1, 2, 3].map(async () => { while (i < list.length) { const x = list[i++]; try { await one(x); } catch (e) { try { await one(x); } catch { bad.push(x.t || x.name); } } done++; tell(); } }));
+  prog = bad.length ? `${list.length - bad.length} saved. Not saved: ${bad.join(', ')}. Press the button again.` : `${list.length} files saved in your Google Drive.`; await refresh(); say(prog);
+}
+const bookOf = t => Excel.write({ office: 'SOUTH CENTRAL RAILWAY', ref: '', ded: 15, con: 0, sign1: 'SSE/Works', sign2: 'ADEN', name: t.n || t.t, items: t.i });
+const saveAll = () => bulk(worksLeft(), async t => Drive.save(wname(t), await bookOf(t)));
+async function askAll() { if (Drive.user && files && worksLeft().length && await sure(`Save all ${worksLeft().length} works as Excel files in your Google Drive?`, 'Save all')) run(saveAll); }
 async function refresh() { files = null; if (!$('p-files').hidden) drawFiles(); files = await Drive.list(); if (!$('p-files').hidden) drawFiles(); }
 async function sign() {
   await Drive.signIn(); gname(true); say('Signed in as ' + Drive.user.emailAddress);
@@ -125,9 +141,9 @@ const acts = {
   drive: () => run(async () => {
     if (!Drive.user) await sign(); const data = await Excel.write(est); let id = est.file;
     if (id && !(files || []).some(f => f.id === id)) id = null;
-    const f = await Drive.save(fname(), data, id || undefined); est.file = f.id; keep(); say(id ? 'Updated in Google Drive.' : 'Saved in Google Drive.'); await refresh();
+    const f = await Drive.save(id ? files.find(f => f.id === id).name : fname(), data, id || undefined); est.file = f.id; keep(); say(id ? 'Updated in Google Drive.' : 'Saved in Google Drive.'); await refresh();
   }),
-  upload: () => { target = null; $('file').click(); }, tload: () => $('tfile').click(), sign: () => run(sign),
+  upload: () => { target = null; $('file').click(); }, tload: () => $('tfile').click(), many: () => $('mfile').click(), saveall: () => run(saveAll), sign: () => run(sign),
   undo: () => { if (!undo.length) return say('Nothing to undo.'); est = undo.pop(); keep(); drawEst(); },
   deli: b => { mark(); est.items.splice(+b.dataset.n, 1); drawEst(); say('Item removed. Undo brings it back.'); },
   delr: b => { mark(); est.items[+b.dataset.n].m.splice(+b.dataset.k, 1); drawEst(); },
@@ -148,12 +164,14 @@ document.addEventListener('input', e => { const t = e.target, d = t.dataset;
   if (d.n !== undefined && est) { const i = est.items[+d.n]; if (d.f) i[d.f] = d.f === 'r' ? num(t.value) || 0 : t.value; else i.m[+d.k][+d.c] = d.c === '0' ? t.value : num(t.value); sums(); }
   else if (d.e && est) { est[d.e] = t.type === 'number' ? num(t.value) || 0 : t.value; keep(); }
   else if (t.id === 'aq') $('ar').innerHTML = t.value.trim().length > 1 ? `<table class="stack"><tbody>${Core.search(t.value, 8).map(i => `<tr><td><b>${i.c}</b></td><td>${esc(i.d.slice(0, 240))}</td><td class="n">${rs(i.r)} / ${esc(i.u)}</td><td><button type="button" class="link" data-a="add" data-code="${i.c}">Add</button></td></tr>`).join('')}</tbody></table>` : '';
+  else if (t.id === 'ff') { ffind = t.value; sift(); }
   else if (t.id === 'rq' || t.id === 'rb') { clearTimeout(tt.r); tt.r = setTimeout(drawRates, 150); }
 });
 document.addEventListener('change', e => { const t = e.target; if (t.dataset.e && ['ded', 'con'].includes(t.dataset.e)) drawAbs(); if (t.id === 'sheet' && book) run(() => readExcel(book.buf, book.name, book.id, t.value)); });
 document.addEventListener('focusin', e => { if (e.target.dataset?.n !== undefined && est) mark(); });
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; run(async () => { const buf = await f.arrayBuffer(), id = target; if (id) { await Excel.read(buf); const old = files.find(x => x.id === id); await Drive.save(old.name, buf, id); say('New version saved in Google Drive.'); await refresh(); } await readExcel(buf, f.name, id || (est && est.file && f.name === fname() ? est.file : null)); }); };
-$('tfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) run(async () => { const x = await f.text(); useTpl(JSON.parse(x)); if (Drive.user) { const o = await Drive.named('rail-estimate-templates.json'); await Drive.save('rail-estimate-templates.json', x, o?.id, 'application/json'); say(`${templates.length} templates saved in your Google Drive.`); } else say(`${templates.length} templates added for now. Sign in with Google to keep them.`); }); };
+$('tfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) run(async () => { const x = await f.text(); useTpl(JSON.parse(x)); if (Drive.user) { const o = await Drive.named('rail-estimate-templates.json'); await Drive.save('rail-estimate-templates.json', x, o?.id, 'application/json'); say(`${templates.length} templates saved in your Google Drive.`); await refresh(); setTimeout(askAll); } else say(`${templates.length} templates added for now. Sign in with Google to keep them.`); }); };
+$('mfile').onchange = e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) run(async () => { const have = new Map((files || []).map(f => [f.name, f.id])); await bulk(l, async f => { const b = await f.arrayBuffer(); await Drive.save(f.name, b, have.get(f.name)); }); }); };
 addEventListener('hashchange', show);
 (async () => {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.est?.items) est = s.est; } catch {}
