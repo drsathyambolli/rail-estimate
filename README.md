@@ -2,7 +2,7 @@
 
 Makes construction estimates from **DSR 2023** and **SCR USSOR 2021** rates, with measurements, an abstract of cost, and an Excel file in the office layout.
 
-**Source of data:** Vignesh Vaddepalli, Trackman-IV, KRMR
+**Source of Templates:** Vignesh Vaddepalli, Trackman-IV, KRMR
 **Web application developer:** Bolli Sathyam, Trackman-IV, KRMR
 
 ## What it does
