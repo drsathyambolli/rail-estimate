@@ -1,0 +1,4 @@
+# Past estimates and the works list stay in Google Drive, never in the repository
+data/templates.json
+data/works.json
+*.xlsx

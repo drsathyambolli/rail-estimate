@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rail Estimate</title>
+<meta name="claude:search" content="Construction estimate maker using DSR 2023 and SCR USSOR 2021 rates. Type a work or pick a template, edit measurements, see the abstract of cost, and make an Excel estimate in the railway office layout. Also a searchable rate book, schedule of rates finder, and estimate files kept in Google Drive.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><b class="logo">Rail Estimate</b>
+<nav id="nav"><a href="#new">New estimate</a><a href="#works">Works</a><a href="#measure">Measurements</a><a href="#abstract">Abstract</a><a href="#rates">Rate book</a><a href="#files">My files</a></nav>
+<button id="google" class="ghost" type="button">Sign in with Google</button></header>
+<main>
+<section id="p-new">
+  <h1>What do you want to build?</h1>
+  <form id="ask"><input id="q" autocomplete="off" placeholder="New gate lodge 4.2 x 4.2 m with toilet" aria-label="Work to estimate"><button>Make estimate</button></form>
+  <div id="hits"></div>
+  <h2>Make from sizes</h2><div id="builders" class="cards"></div>
+  <h2>Templates from past estimates</h2><div id="tpl"></div>
+</section>
+<section id="p-works" hidden><h1>Works and their templates</h1><p class="note">Status from the November 2026 registers. Open a template to estimate a similar work.</p><div id="worklist"></div></section>
+<section id="p-measure" hidden><div id="est"></div></section>
+<section id="p-abstract" hidden><div id="abs"></div></section>
+<section id="p-rates" hidden><h1>Rate book</h1><div class="bar"><input id="rq" autocomplete="off" placeholder="Item number or words, such as 13.4.2 or plinth protection" aria-label="Search rates"><select id="rb" aria-label="Rate book"><option value="">Both books</option><option>DSR 2023</option><option>USSOR 2021</option></select></div><div id="rl"></div></section>
+<section id="p-files" hidden><h1>My files</h1><div id="fl"></div></section>
+</main>
+<footer><p><b>Source of data:</b> Vignesh Vaddepalli, Trackman-IV, KRMR</p><p><b>Web application developer:</b> Bolli Sathyam, Trackman-IV, KRMR</p><p>Rates: CPWD DSR 2023 and SCR USSOR 2021. Check every quantity and rate before sanction.</p></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><p id="dt"></p><div class="bar"><button id="dy" type="button">Yes</button><button id="dn" class="ghost" type="button">Cancel</button></div></dialog>
+<input type="file" id="file" accept=".xlsx" hidden><input type="file" id="tfile" accept=".json" hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="config.js"></script><script src="core.js"></script><script src="build.js"></script><script src="excel.js"></script><script src="drive.js"></script><script src="app.js"></script>
+</body></html>
